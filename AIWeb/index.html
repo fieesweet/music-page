@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>音律空间 | Audio Dimension</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 加载动画 -->
+    <div id="loader">
+        <div class="loader-content">
+            <div class="loader-ring"></div>
+            <p class="loader-text">正在进入音律空间...</p>
+        </div>
+    </div>
+
+    <!-- Three.js 画布容器 -->
+    <div id="canvas-container"></div>
+
+    <!-- 主界面 UI 层 -->
+    <div id="ui-layer">
+        <!-- 个人信息区域 -->
+        <header id="hero">
+            <h1 class="glitch" data-text="AUDIO DIMENSION">AUDIO DIMENSION</h1>
+            <p class="subtitle">探索声音与视觉的边界</p>
+            <div class="scroll-indicator">
+                <span>向下滚动</span>
+                <div class="scroll-arrow"></div>
+            </div>
+        </header>
+
+        <!-- 设置按钮 -->
+        <button id="settings-toggle" class="floating-btn" title="设置">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 1v6m0 6v6m0-6h6m-6 0H6m6-6a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"></path>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+        </button>
+
+        <!-- 设置面板 -->
+        <div id="settings-panel" class="hidden">
+            <div class="panel-header">
+                <span class="panel-icon">⚙️</span>
+                <span>设置</span>
+                <button id="settings-close" class="close-btn">×</button>
+            </div>
+            <div class="panel-content">
+                <div class="setting-group">
+                    <label>主题</label>
+                    <div id="theme-selector" class="theme-grid">
+                        <button class="theme-btn active" data-theme="neon">
+                            <div class="theme-preview neon-preview"></div>
+                            <span>霓虹</span>
+                        </button>
+                        <button class="theme-btn" data-theme="cyberpunk">
+                            <div class="theme-preview cyberpunk-preview"></div>
+                            <span>赛博朋克</span>
+                        </button>
+                        <button class="theme-btn" data-theme="aurora">
+                            <div class="theme-preview aurora-preview"></div>
+                            <span>极光</span>
+                        </button>
+                        <button class="theme-btn" data-theme="blackhole">
+                            <div class="theme-preview blackhole-preview"></div>
+                            <span>黑洞</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label>背景特效</label>
+                    <div class="btn-group">
+                        <button class="setting-btn active" data-bg="stars">星空</button>
+                        <button class="setting-btn" data-bg="fluid">流体</button>
+                        <button class="setting-btn" data-bg="noise">噪声云</button>
+                        <button class="setting-btn" data-bg="none">无</button>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label>粒子数量: <span id="particle-count-value">5000</span></label>
+                    <input type="range" id="particle-count" min="1000" max="15000" step="1000" value="5000">
+                </div>
+
+                <div class="setting-group">
+                    <label>音频灵敏度: <span id="sensitivity-value">1.5</span></label>
+                    <input type="range" id="audio-sensitivity" min="0.5" max="3" step="0.1" value="1.5">
+                </div>
+
+                <div class="setting-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="bloom-toggle" checked>
+                        <span>泛光效果</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="motion-blur-toggle">
+                        <span>动态模糊</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 音乐控制面板 -->
+        <div id="audio-panel">
+            <div class="panel-header">
+                <span class="panel-icon">🎵</span>
+                <span>音乐可视化</span>
+            </div>
+            <div class="panel-content">
+                <input type="file" id="audio-upload" accept="audio/*" hidden>
+                <button id="upload-btn" class="neon-btn">
+                    <span>上传音乐</span>
+                </button>
+                <button id="demo-btn" class="neon-btn secondary">
+                    <span>演示模式</span>
+                </button>
+                <button id="mic-btn" class="neon-btn secondary">
+                    <span>🎤 麦克风</span>
+                </button>
+                <div id="audio-info">
+                    <span id="track-name">未选择曲目</span>
+                    <span id="track-time">00:00 / 00:00</span>
+                </div>
+                <div id="audio-controls" class="hidden">
+                    <button id="play-btn" class="control-btn">▶</button>
+                    <input type="range" id="progress-bar" min="0" max="100" value="0">
+                    <input type="range" id="volume-bar" min="0" max="100" value="80">
+                </div>
+                <!-- 可视化模式选择 -->
+                <div id="visual-modes">
+                    <button class="mode-btn active" data-mode="particles">粒子</button>
+                    <button class="mode-btn" data-mode="wave">波形</button>
+                    <button class="mode-btn" data-mode="bars">频谱</button>
+                    <button class="mode-btn" data-mode="circular">圆环</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 个人信息卡片 -->
+        <section id="about">
+            <div class="info-card">
+                <h2>关于我</h2>
+                <p>一个热爱音乐与代码的创作者</p>
+                <div class="tech-tags">
+                    <span class="tag">Three.js</span>
+                    <span class="tag">WebGL</span>
+                    <span class="tag">Web Audio</span>
+                    <span class="tag">Creative Coding</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 社交链接 -->
+        <nav id="social-links">
+            <a href="#" class="social-link" data-tooltip="GitHub">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+            <a href="#" class="social-link" data-tooltip="Twitter">
+                <svg viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+            </a>
+            <a href="#" class="social-link" data-tooltip="Email">
+                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            </a>
+        </nav>
+    </div>
+
+    <!-- 鼠标跟随光效 -->
+    <div id="cursor-glow"></div>
+
+    <!-- 使用 importmap 加载 Three.js 模块 -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <!-- 主脚本 -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
